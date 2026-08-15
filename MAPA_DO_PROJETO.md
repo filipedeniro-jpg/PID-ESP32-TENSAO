@@ -20,6 +20,8 @@
 
 ## 📄 Documentação Técnica e Guias de Hardware
 
+- [README.md](file:///d:/Documentos/Controle%20PID%20ESP32/README.md#L1-L30) - **[APRESENTAÇÃO]** Apresentação do projeto e link para histórico de versões
+- [CHANGELOG.md](file:///d:/Documentos/Controle%20PID%20ESP32/CHANGELOG.md#L1-L25) - **[HISTÓRICO]** Histórico de versões e alterações acumuladas
 - [modificacao_hardware_stepup.md](file:///d:/Documentos/Controle%20PID%20ESP32/modificacao_hardware_stepup.md#L1-L60) - **[GUIA HARDWARE]** Passo a passo de soldagem e conexão do MOSFET externo no Step-Up
 - [guia_sintonia_pid.md](file:///d:/Documentos/Controle%20PID%20ESP32/guia_sintonia_pid.md#L1-L50) - **[GUIA PID]** Manual prático de análise gráfica e comandos via Serial (Kp, Ki, Kd)
 - [git_manager.bat](file:///d:/Documentos/Controle%20PID%20ESP32/git_manager.bat) - **[SCRIPT GIT]** Script interativo para commit e push do repositório
