@@ -1,0 +1,224 @@
+@echo off
+setlocal enabledelayedexpansion
+set "ROOT_DIR=%~dp0"
+set REPO_URL=https://github.com/filipedeniro-jpg/PID-ESP32-TENSAO.git
+
+:menu
+cls
+echo =======================================================
+echo            GERENCIADOR GITHUB - REPOSITORIO
+echo =======================================================
+echo 1. Fazer Backup / Commit na branch principal (main)
+echo 2. Enviar Backup para uma Branch Especifica (Nova ou Existente)
+echo 3. Listar e Alternar entre Branches Existentes
+echo 4. Sincronizar e Baixar Alteracoes (git pull)
+echo 5. Ver Status das Alteracoes Locais (git status)
+echo 6. Ver Historico de Commits (git log)
+echo 7. Configurar / Alterar Link do Repositorio GitHub
+echo 8. Desfazer Alteracoes Locais Nao Salvas
+echo 9. Sair
+echo =======================================================
+set /p OPT="Escolha uma opcao: "
+
+if "%OPT%"=="1" goto backup_main
+if "%OPT%"=="2" goto backup_branch
+if "%OPT%"=="3" goto switch_branch
+if "%OPT%"=="4" goto pull
+if "%OPT%"=="5" goto status
+if "%OPT%"=="6" goto log
+if "%OPT%"=="7" goto config_remote
+if "%OPT%"=="8" goto discard
+if "%OPT%"=="9" goto eof
+goto menu
+
+:backup_main
+echo.
+echo =======================================================
+echo     EXECUTANDO BACKUP PARA A BRANCH PRINCIPAL (MAIN)
+echo =======================================================
+cd /d "%ROOT_DIR%"
+if not exist .git (
+    echo Inicializando repositorio Git local...
+    git init
+    git branch -M main
+)
+
+echo Garante que estamos na branch main...
+git checkout main >nul 2>&1
+
+echo Verificando conexao com o repositorio remoto...
+git remote remove origin >nul 2>&1
+git remote add origin %REPO_URL%
+
+echo.
+set /p MSG="Digite a mensagem do commit (ex: release: v1.0): "
+if "!MSG!"=="" set MSG=Atualizacao do projeto (main)
+
+echo.
+echo Adicionando arquivos...
+git add .
+git add -f .agents/
+
+echo.
+echo Criando commit...
+git commit -m "!MSG!"
+
+echo.
+echo Enviando para a branch main no GitHub...
+git push -u origin main
+
+if %ERRORLEVEL% neq 0 (
+    echo.
+    echo [AVISO] Tentando enviar com push forçado para inicializar o repositório...
+    git push -u origin main --force
+)
+
+echo.
+echo =======================================================
+echo [SUCESSO] Backup enviado com sucesso para a branch main!
+echo =======================================================
+pause
+goto menu
+
+:backup_branch
+echo.
+echo =======================================================
+echo   ENVIAR BACKUP PARA UMA BRANCH ESPECIFICA (NOVA/EXISTENTE)
+echo =======================================================
+cd /d "%ROOT_DIR%"
+if not exist .git (
+    echo Inicializando repositorio Git local...
+    git init
+)
+
+echo Verificando conexao com o repositorio remoto...
+git remote remove origin >nul 2>&1
+git remote add origin %REPO_URL%
+
+echo Sincronizando branches do GitHub (git fetch)...
+git fetch --all >nul 2>&1
+
+echo.
+echo --- BRANCHES DISPONIVEIS LOCALMENTE E NO REMOTO ---
+git branch -a
+echo ---------------------------------------------------
+echo.
+set /p BNAME="Digite o nome da branch (existente ou nome da nova branch): "
+if "!BNAME!"=="" (
+    echo [ERRO] O nome da branch nao pode ser vazio!
+    pause
+    goto menu
+)
+
+echo Alternando/Criando a branch "!BNAME!"...
+git checkout !BNAME! >nul 2>&1
+if %ERRORLEVEL% neq 0 (
+    git checkout -b !BNAME! origin/!BNAME! >nul 2>&1
+    if %ERRORLEVEL% neq 0 (
+        echo Branch remota nao encontrada. Criando nova branch "!BNAME!"...
+        git checkout -b !BNAME!
+    )
+)
+
+echo.
+set /p MSG="Digite a mensagem do commit para a branch !BNAME!: "
+if "!MSG!"=="" set MSG=Atualizacao na branch !BNAME!
+
+echo.
+echo Adicionando arquivos...
+git add .
+git add -f .agents/
+
+echo.
+echo Criando commit...
+git commit -m "!MSG!"
+
+echo.
+echo Enviando atualizacoes da branch "!BNAME!" para o GitHub...
+git push -u origin !BNAME!
+
+echo.
+echo =======================================================
+echo [SUCESSO] Branch "!BNAME!" atualizada e enviada ao GitHub!
+echo =======================================================
+pause
+goto menu
+
+:switch_branch
+echo.
+echo =======================================================
+echo           BRANCHES DISPONIVEIS NO REPOSITORIO
+echo =======================================================
+cd /d "%ROOT_DIR%"
+git remote remove origin >nul 2>&1
+git remote add origin %REPO_URL%
+git fetch --all >nul 2>&1
+
+echo.
+git branch -a
+echo.
+set /p TARGET_B="Digite o nome da branch para a qual deseja alternar: "
+if not "!TARGET_B!"=="" (
+    git checkout !TARGET_B! >nul 2>&1
+    if %ERRORLEVEL% neq 0 (
+        git checkout -b !TARGET_B! origin/!TARGET_B!
+    )
+)
+pause
+goto menu
+
+:pull
+echo.
+echo Baixando ultimas alteracoes do GitHub...
+cd /d "%ROOT_DIR%"
+set /p PULL_B="Digite o nome da branch para fazer pull (Enter para main): "
+if "!PULL_B!"=="" set PULL_B=main
+git pull origin !PULL_B!
+pause
+goto menu
+
+:status
+echo.
+echo Status atual das alteracoes no seu computador:
+cd /d "%ROOT_DIR%"
+git status
+pause
+goto menu
+
+:log
+echo.
+echo Historico dos ultimos 10 commits da branch atual:
+cd /d "%ROOT_DIR%"
+git log --oneline -n 10
+pause
+goto menu
+
+:config_remote
+echo.
+echo URL atual do repositório: %REPO_URL%
+echo.
+set /p NEW_URL="Digite a nova URL do repositorio (ex: https://github.com/usuario/repo.git): "
+if not "!NEW_URL!"=="" (
+    set REPO_URL=!NEW_URL!
+    cd /d "%ROOT_DIR%"
+    git remote remove origin >nul 2>&1
+    git remote add origin !NEW_URL!
+    echo Repositorio atualizado para: !NEW_URL!
+)
+pause
+goto menu
+
+:discard
+echo.
+echo [ATENCAO] Esta opcao descarta TODAS as alteracoes locais nao salvas!
+set /p CONFIRM="Tem certeza que deseja descartar? (S/N): "
+if /i "!CONFIRM!"=="S" (
+    cd /d "%ROOT_DIR%"
+    git checkout .
+    git clean -fd
+    echo Alteracoes locais descartadas com sucesso.
+) else (
+    echo Operacao cancelada.
+)
+pause
+goto menu
